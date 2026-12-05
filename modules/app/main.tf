@@ -74,5 +74,48 @@ resource "aws_ecs_service" "app" {
     security_groups  = [aws_security_group.tasks.id]
     assign_public_ip = false
   }
+
+  load_balancer {
+    target_group_arn = aws_lb_target_group.app.arn
+    container_name   = "app" # must match the name in container_definitions
+    container_port   = var.container_port
+  }
+
+  # ECS refuses a target group that is not attached to a listener yet
+  depends_on = [aws_lb_listener_rule.app]
 }
 
+# --- Target group: the list of task IPs the ALB sends traffic to ---------------
+resource "aws_lb_target_group" "app" {
+  name                 = var.name
+  port                 = var.container_port
+  protocol             = "HTTP"
+  vpc_id               = var.vpc_id
+  target_type          = "ip" # required for Fargate (awsvpc)
+  deregistration_delay = 30   # faster rollouts in dev
+
+  health_check {
+    path                = var.health_check_path
+    matcher             = "200"
+    interval            = 15
+    healthy_threshold   = 2
+    unhealthy_threshold = 3
+  }
+}
+
+# --- Listener rule: forward matching requests to the target group ---------------
+resource "aws_lb_listener_rule" "app" {
+  listener_arn = var.listener_arn
+  priority     = var.listener_rule_priority
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.app.arn
+  }
+
+  condition {
+    host_header {
+      values = [var.host_header]
+    }
+  }
+}

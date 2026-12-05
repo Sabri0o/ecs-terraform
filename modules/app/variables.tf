@@ -51,3 +51,23 @@ variable "desired_count" {
   type    = number
   default = 1
 }
+
+variable "listener_arn" {
+  type        = string
+  description = "ALB listener that the routing rule is attached to"
+}
+
+variable "host_header" {
+  type        = string
+  description = "Requests with this Host header are forwarded to the service"
+}
+
+variable "listener_rule_priority" {
+  type    = number
+  default = 100
+}
+
+variable "health_check_path" {
+  type    = string
+  default = "/"
+}

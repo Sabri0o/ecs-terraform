@@ -7,6 +7,8 @@ module "app" {
   subnet_ids            = data.aws_subnets.private.ids
   alb_security_group_id = aws_security_group.alb.id
   image                 = "${data.aws_ecr_repository.app.repository_url}:0.1.0"
+  listener_arn          = aws_lb_listener.http.arn
+  host_header           = aws_lb.main.dns_name # swap for the domain name once DNS is enabled
 
   # The NAT route must exist before tasks try to pull their image.
   depends_on = [aws_route.private_to_nat]

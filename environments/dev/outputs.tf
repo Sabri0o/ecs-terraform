@@ -21,3 +21,7 @@ output "nat_public_ip" {
 output "ecs_cluster_name" {
   value = aws_ecs_cluster.main.name
 }
+
+output "target_group_arn" {
+  value = module.app.target_group_arn
+}
