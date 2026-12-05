@@ -26,3 +26,7 @@ data "aws_subnets" "public" {
     values = ["public-az1", "public-az2", "public-az3"]
   }
 }
+
+data "aws_ecr_repository" "app" {
+  name = "${var.project}-app"
+}
