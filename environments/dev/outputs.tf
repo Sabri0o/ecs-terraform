@@ -25,3 +25,7 @@ output "ecs_cluster_name" {
 output "target_group_arn" {
   value = module.app.target_group_arn
 }
+
+output "waf_log_bucket" {
+  value = aws_s3_bucket.waf_logs.bucket
+}
