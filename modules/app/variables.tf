@@ -71,3 +71,19 @@ variable "health_check_path" {
   type    = string
   default = "/"
 }
+
+variable "min_capacity" {
+  type    = number
+  default = 1
+}
+
+variable "max_capacity" {
+  type    = number
+  default = 3
+}
+
+variable "target_utilization" {
+  type        = number
+  default     = 80
+  description = "Average CPU and memory percentage the autoscaler tries to hold"
+}

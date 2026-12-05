@@ -81,6 +81,11 @@ resource "aws_ecs_service" "app" {
     container_port   = var.container_port
   }
 
+  # The autoscaler owns the task count; do not let Terraform reset it.
+  lifecycle {
+    ignore_changes = [desired_count]
+  }
+
   # ECS refuses a target group that is not attached to a listener yet
   depends_on = [aws_lb_listener_rule.app]
 }
