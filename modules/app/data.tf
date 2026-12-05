@@ -9,3 +9,10 @@ data "aws_iam_policy_document" "ecs_tasks_assume" {
     }
   }
 }
+
+data "aws_iam_policy_document" "task_secrets" {
+  statement {
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [var.secret_arn]
+  }
+}

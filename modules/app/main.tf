@@ -49,7 +49,7 @@ resource "aws_ecs_task_definition" "app" {
     image        = var.image
     essential    = true
     portMappings = [{ containerPort = var.container_port, protocol = "tcp" }]
-
+    environment  = [{ name = "APP_SECRET_ID", value = var.secret_arn }]
     logConfiguration = {
       logDriver = "awslogs"
       options = {

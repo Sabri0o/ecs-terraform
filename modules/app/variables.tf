@@ -87,3 +87,8 @@ variable "target_utilization" {
   default     = 80
   description = "Average CPU and memory percentage the autoscaler tries to hold"
 }
+
+variable "secret_arn" {
+  type        = string
+  description = "Secret the application may read at runtime"
+}

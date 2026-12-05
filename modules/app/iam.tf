@@ -14,4 +14,12 @@ resource "aws_iam_role_policy_attachment" "execution" {
 resource "aws_iam_role" "task" {
   name               = "${var.name}-task"
   assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
+
+}
+
+
+resource "aws_iam_role_policy" "task_secrets" {
+  name   = "read-app-secret"
+  role   = aws_iam_role.task.id
+  policy = data.aws_iam_policy_document.task_secrets.json
 }

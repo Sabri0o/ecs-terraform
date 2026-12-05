@@ -30,3 +30,7 @@ data "aws_subnets" "public" {
 data "aws_ecr_repository" "app" {
   name = "${var.project}-app"
 }
+
+data "aws_secretsmanager_secret" "app" {
+  name = "${var.project}/${var.environment}/app"
+}
