@@ -1,0 +1,4 @@
+# Copy to github.auto.tfvars (git-ignored) and fill in your own values.
+# GitHub's immutable OIDC subject format: OWNER@OWNER_ID/REPO@REPO_ID
+# (repositories created before 2026-07-15 use OWNER/REPO instead)
+github_repository = "your-user@123456/your-repo@123456789"
