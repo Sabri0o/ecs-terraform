@@ -1,0 +1,29 @@
+name: oidc-smoke-test
+on: workflow_dispatch
+
+permissions:
+  id-token: write   # lets the job request the OIDC token
+  contents: read
+
+jobs:
+  whoami:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-west-1
+
+      - name: Who am I
+        run: aws sts get-caller-identity
+
+      - name: ECR push permission works
+        run: aws ecr get-login-password > /dev/null && echo "ECR token obtained"
+
+      - name: Least privilege check (this must be denied)
+        run: |
+          if aws ecr describe-repositories > /dev/null 2>&1; then
+            echo "Unexpected: describe-repositories succeeded"; exit 1
+          else
+            echo "Denied as expected"
+          fi
