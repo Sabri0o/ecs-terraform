@@ -2,13 +2,29 @@ name: oidc-smoke-test
 on: workflow_dispatch
 
 permissions:
-  id-token: write   # lets the job request the OIDC token
+  id-token: write # lets the job request the OIDC token
   contents: read
 
 jobs:
   whoami:
     runs-on: ubuntu-latest
     steps:
+      - name: Debug (remove afterwards)
+        env:
+          ROLE: ${{ vars.AWS_ROLE_ARN }}
+        run: |
+          echo "AWS_ROLE_ARN length: ${#ROLE} (expected 59)"
+          python3 - <<'PY'
+          import os, json, base64, urllib.request
+          url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sts.amazonaws.com"
+          req = urllib.request.Request(url, headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+          token = json.load(urllib.request.urlopen(req))["value"]
+          part = token.split(".")[1]
+          part += "=" * (-len(part) % 4)
+          claims = json.loads(base64.urlsafe_b64decode(part))
+          print({k: claims.get(k) for k in ("sub", "aud", "repository", "ref")})
+          PY
+
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
