@@ -4,8 +4,6 @@ A small, production-shaped AWS setup written in Terraform: a VPC across three av
 Application Load Balancer protected by a WAF, an autoscaled ECS Fargate service in private subnets,
 a runtime secret, and a keyless CI role (GitHub OIDC).
 
-It was built step by step as a learning project. The reasoning behind each step, the mistakes made and
-the commit messages are in [docs/learning-log.md](docs/learning-log.md).
 
 ## Architecture
 
@@ -84,8 +82,9 @@ aws sts get-caller-identity       # check which account you are about to change
    `ecs-terraform-<account-id>-tfstate`; replace the account ID with yours. On a new account, apply
    `bootstrap/` with its `backend` block commented out, then uncomment it and run
    `terraform init -migrate-state`.
-2. **Foundation.** In `accounts/dev/`: create `github.auto.tfvars` with
-   `github_repository = "<owner>/<repo>"`, then `terraform init && terraform apply`. Set the secret value
+2. **Foundation.** In `accounts/dev/`: copy `github.auto.tfvars.example` to `github.auto.tfvars` (git-ignored) and set
+   `github_repository = "<owner>@<owner-id>/<repo>@<repo-id>"` (GitHub's immutable subject format, used by repositories
+   created after 2026-07-15; older repositories use `"<owner>/<repo>"`), then `terraform init && terraform apply`. Set the secret value
    outside Terraform:
    `aws secretsmanager put-secret-value --secret-id ecs-terraform/dev/app --secret-string '{"example":"placeholder"}'`
 3. **First image.** The service expects tag `0.1.0` in ECR (tags are immutable):
@@ -139,7 +138,7 @@ close to free.
 
 - HTTP only: no domain is owned, so the DNS and TLS code in `dns_tls.tf` (both layers) is commented out for reference.
 - Single NAT gateway, so an AZ outage would cut outbound access for all tasks.
-- The CI role can push images but does not deploy; there is no pipeline yet.
+- A manual workflow (`oidc-smoke-test`) verifies the OIDC role; there is no deploy pipeline yet.
 - No alarms or dashboards, and ALB deletion protection is off (dev only).
 - Only a `dev` environment exists. `prod` would be a separate AWS account with its own `bootstrap/`, `accounts/prod/` and
   `environments/prod/`, and a different VPC CIDR.
